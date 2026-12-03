@@ -627,14 +627,14 @@ func TestLabeledChangelog(t *testing.T) {
 	}
 
 	labeled := repo.LabeledChangelog(map[string]string{"fix": "change::normal", "feat": "change::normal", "chore": "change::standard"})
-	assert.Contains(t, labeled, "### Features change::normal\n")
-	assert.Contains(t, labeled, "### Fixes change::normal\n")
+	assert.Contains(t, labeled, "### Features ~change::normal\n")
+	assert.Contains(t, labeled, "### Fixes ~change::normal\n")
 	assert.Contains(t, labeled, "### Security Fixes\n")
 	assert.NotContains(t, labeled, "change::standard")
 
 	// first alias in sorted order wins
 	labeled = repo.LabeledChangelog(map[string]string{"feat": "change::normal", "feature": "change::standard"})
-	assert.Contains(t, labeled, "### Features change::normal\n")
+	assert.Contains(t, labeled, "### Features ~change::normal\n")
 
 	assert.Equal(t, repo.changelog, repo.LabeledChangelog(map[string]string{}))
 }
