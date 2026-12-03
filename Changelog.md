@@ -1,5 +1,16 @@
 # Changelog
 
+## Version v0.13.0 (2026-12-03)
+
+### Features
+
+- split tag and release creation for gated CI pipelines (#10) (94266ce6)
+
+### Fixes
+
+- **changelog:** adjust changelog change laben embedding to use label formatting (#31) (09ec4ccb)
+- **deps:** update module github.com/go-git/go-git/v5 to v5.19.4 (#29) (f2a62d52)
+
 ## Version v0.12.1 (2026-11-23)
 
 ### Documentation
@@ -93,13 +104,3 @@
 ### Fixes
 
 - message on missing sign key (#83) (14c00684)
-
-## Version v0.7.0 (2025-06-10)
-
-### Features
-
-- Support signing of commits (#80) (bbcf93ec)
-
-### Fixes
-
-- **deps:** update module github.com/go-git/go-git/v5 to v5.16.2 (#77) (bfcea1b3)
