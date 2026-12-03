@@ -529,7 +529,7 @@ func (repository *Repository) LabeledChangelog(semanticMap map[string]string) st
 			continue
 		}
 		// first alias wins: an already labeled heading no longer matches title+"\n"
-		changelog = strings.Replace(changelog, title+"\n", title+" "+semanticMap[semanticType]+"\n", 1)
+		changelog = strings.Replace(changelog, title+"\n", title+" ~"+semanticMap[semanticType]+"\n", 1)
 	}
 	return changelog
 }
