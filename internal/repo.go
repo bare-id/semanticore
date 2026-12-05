@@ -113,7 +113,7 @@ func ReadRepositoryWithPrefix(repo *git.Repository, createMajor bool, labelPrefi
 	}
 
 	var ancestor *object.Commit
-	_ = glog.ForEach(func(c *object.Commit) error {
+	err = glog.ForEach(func(c *object.Commit) error {
 		if tags, ok := tags[c.Hash.String()]; ok {
 			for _, tag := range tags {
 				match := vregex.FindStringSubmatch(tag.Name().String())
@@ -129,12 +129,15 @@ func ReadRepositoryWithPrefix(repo *git.Repository, createMajor bool, labelPrefi
 					repository.Patch = tagPatch
 					repository.VPrefix = match[1]
 					ancestor = c
-					return errors.New("done")
+					return storer.ErrStop
 				}
 			}
 		}
 		return nil
 	})
+	if err != nil {
+		log.Printf("[semanticore] repository log walk stopped early: %v", err)
+	}
 
 	head, err := repo.Head()
 	if err != nil {
@@ -154,13 +157,16 @@ func ReadRepositoryWithPrefix(repo *git.Repository, createMajor bool, labelPrefi
 	}
 
 	var logs []*object.Commit
-	_ = object.NewCommitIterBSF(headCommit, seen, ignore).ForEach(func(c *object.Commit) error {
+	err = object.NewCommitIterBSF(headCommit, seen, ignore).ForEach(func(c *object.Commit) error {
 		if a, _ := c.IsAncestor(ancestor); a {
 			return storer.ErrStop
 		}
 		logs = append(logs, c)
 		return nil
 	})
+	if err != nil {
+		log.Printf("[semanticore] commit walk from %s stopped early: %v", head.Hash(), err)
+	}
 
 	repository.Latest = fmt.Sprintf("%s%d.%d.%d", repository.VPrefix, repository.Major, repository.Minor, repository.Patch)
 	log.Printf("[semanticore] Current version: %s", repository.Latest)
