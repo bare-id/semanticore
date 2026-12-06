@@ -63,6 +63,17 @@ func TestParseChangeLabelDefault(t *testing.T) {
 	assert.False(t, ok)
 }
 
+func TestWithinChangeLabelThreshold(t *testing.T) {
+	priority := []string{"change::emergency", "change::major", "change::normal", "change::standard"}
+
+	assert.True(t, withinChangeLabelThreshold("change::standard", "change::standard", priority))
+	assert.True(t, withinChangeLabelThreshold("change::standard", "change::normal", priority))
+	assert.False(t, withinChangeLabelThreshold("change::normal", "change::standard", priority))
+	assert.False(t, withinChangeLabelThreshold("change::emergency", "change::standard", priority))
+	assert.False(t, withinChangeLabelThreshold("", "change::standard", priority))
+	assert.False(t, withinChangeLabelThreshold("change::unknown", "change::standard", priority))
+}
+
 func TestParseChangeLabelMap(t *testing.T) {
 	priority := []string{"change::emergency", "change::major", "change::normal", "change::standard"}
 

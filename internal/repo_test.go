@@ -40,6 +40,7 @@ func (*testBackend) IssuePrefixedLabels(_ int, _ string) ([]string, error) { ret
 func (*testBackend) CommitMergeRequest(_ string) (*MergeRequestRef, error) { return nil, nil }
 func (*testBackend) MergeRequestCommitMessages(_ int) ([]string, error)    { return nil, nil }
 func (*testBackend) CurrentChangeLabels(_ string) ([]string, error)        { return nil, nil }
+func (*testBackend) AcceptMergeRequest(_ string) error                     { return nil }
 func (*testBackend) SetAuth(_ *http.Request)                               {}
 
 func TestReadRepository(t *testing.T) {
@@ -348,6 +349,7 @@ func (*issueBackend) MainBranch() (string, error)                           { re
 func (*issueBackend) CommitMergeRequest(_ string) (*MergeRequestRef, error) { return nil, nil }
 func (*issueBackend) MergeRequestCommitMessages(_ int) ([]string, error)    { return nil, nil }
 func (*issueBackend) CurrentChangeLabels(_ string) ([]string, error)        { return nil, nil }
+func (*issueBackend) AcceptMergeRequest(_ string) error                     { return nil }
 func (b *issueBackend) IssuePrefixedLabels(id int, prefix string) ([]string, error) {
 	labels, ok := b.labels[id]
 	if !ok {
@@ -459,6 +461,7 @@ func (*emergencyBackend) CloseMergeRequest() error                              
 func (*emergencyBackend) MainBranch() (string, error)                           { return "main", nil }
 func (*emergencyBackend) IssuePrefixedLabels(_ int, _ string) ([]string, error) { return nil, nil }
 func (*emergencyBackend) CurrentChangeLabels(_ string) ([]string, error)        { return nil, nil }
+func (*emergencyBackend) AcceptMergeRequest(_ string) error                     { return nil }
 func (b *emergencyBackend) CommitMergeRequest(sha string) (*MergeRequestRef, error) {
 	return b.mrsBySha[sha], nil
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -163,4 +164,37 @@ func TestGitlabCurrentChangeLabels(t *testing.T) {
 	labels, err := gitlab.CurrentChangeLabels("change::")
 	assert.NoError(t, err)
 	assert.Equal(t, []string{"change::emergency"}, labels)
+}
+
+func TestGitlabAcceptMergeRequest(t *testing.T) {
+	testmux := http.NewServeMux()
+	testserver := httptest.NewServer(testmux)
+	defer testserver.Close()
+
+	gitlab := NewGitlabBackend("test-token", "server", "my/test/repo", "semanticore/release")
+	gitlab.server = testserver.URL
+
+	noMrs := true
+	testmux.HandleFunc("/api/v4/projects/my%2ftest%2frepo/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		if noMrs {
+			_, _ = fmt.Fprint(w, `[]`)
+			return
+		}
+		_, _ = fmt.Fprint(w, `[{"iid": 3, "source_branch": "semanticore/release", "state": "opened"}]`)
+	})
+	var form url.Values
+	testmux.HandleFunc("/api/v4/projects/my%2ftest%2frepo/merge_requests/3/merge", func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPut, r.Method)
+		assert.NoError(t, r.ParseForm())
+		form = r.PostForm
+	})
+
+	assert.ErrorIs(t, gitlab.AcceptMergeRequest("abc123"), errNoMergeRequestFound)
+
+	noMrs = false
+	assert.NoError(t, gitlab.AcceptMergeRequest("abc123"))
+	assert.Equal(t, "abc123", form.Get("sha"))
+	assert.Equal(t, "true", form.Get("squash"))
+	assert.Equal(t, "true", form.Get("auto_merge"))
+	assert.Equal(t, "true", form.Get("merge_when_pipeline_succeeds"))
 }

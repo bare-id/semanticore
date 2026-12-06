@@ -143,6 +143,20 @@ func (github Github) MergeRequest(target, title, description, labels string) err
 	return github.syncPullRequestChangeLabels(created.IID, labels)
 }
 
+func (github Github) AcceptMergeRequest(sha string) error {
+	iid, err := github.findOpenMergeRequest()
+	if err != nil {
+		return err
+	}
+
+	// shortcut: REST has no auto-merge, so this fails while required checks are pending; upgrade to GraphQL enablePullRequestAutoMerge if needed
+	data := struct {
+		SHA         string `json:"sha"`
+		MergeMethod string `json:"merge_method"`
+	}{SHA: sha, MergeMethod: "squash"}
+	return github.request(http.MethodPut, fmt.Sprintf("/pulls/%d/merge", iid), http.StatusOK, data, nil)
+}
+
 func (github Github) syncPullRequestChangeLabels(iid int, labels string) error {
 	if iid < 1 {
 		return nil
