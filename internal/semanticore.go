@@ -37,6 +37,9 @@ type Backend interface {
 	// CurrentChangeLabels returns the labels starting with prefix already present on the
 	// bot-managed release merge/pull request, or nil, nil when it does not exist yet.
 	CurrentChangeLabels(prefix string) ([]string, error)
+	// AcceptMergeRequest merges the bot-managed release merge/pull request, but only if its
+	// head is still sha.
+	AcceptMergeRequest(sha string) error
 }
 
 // MergeRequestRef describes the merge/pull request associated with a commit.

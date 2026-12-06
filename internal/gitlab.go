@@ -149,6 +149,22 @@ func (gitlab Gitlab) CreateTag(tag, ref string) error {
 	return nil
 }
 
+func (gitlab Gitlab) AcceptMergeRequest(sha string) error {
+	iid, _, err := gitlab.findOpenMergeRequest()
+	if err != nil {
+		return err
+	}
+
+	data := make(url.Values)
+	data.Set("sha", sha)
+	data.Set("squash", "true")
+	data.Set("should_remove_source_branch", "true")
+	// the push just started a new MR pipeline; merge_when_pipeline_succeeds is the pre-17.11 name
+	data.Set("auto_merge", "true")
+	data.Set("merge_when_pipeline_succeeds", "true")
+	return gitlab.request(http.MethodPut, fmt.Sprintf("projects/%s/merge_requests/%d/merge", url.PathEscape(gitlab.repo), iid), http.StatusOK, strings.NewReader(data.Encode()), nil)
+}
+
 func parseLabels(raw string) []string {
 	parts := strings.Split(raw, ",")
 	labels := make([]string, 0, len(parts))

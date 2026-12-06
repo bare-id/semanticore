@@ -217,6 +217,31 @@ or, simpler, just re-adding the trailer once in the squash commit message itself
 The emergency label must be part of `SEMANTICORE_CHANGE_LABELS`, otherwise Semanticore aborts
 with an error at startup.
 
+#### Auto-merge low-risk releases
+
+Set `SEMANTICORE_AUTO_MERGE_MAX_CHANGE_LABEL` (or `-auto-merge-max-change-label`) to a label from
+`SEMANTICORE_CHANGE_LABELS`, e.g. `change::standard`, and Semanticore merges the release MR/PR
+right after updating it, as long as its change label ranks at or below that label. A release with
+a higher label, or without one, stays open for a person. Under the default `upgrade-only` policy,
+a label raised by hand on the release MR/PR therefore blocks the auto-merge.
+
+Set this variable only in a scheduled pipeline, not on every push to `main`, e.g. as a variable on a
+GitLab pipeline schedule (the job then has to run for `schedules` too):
+
+```yaml
+semanticore:
+  # ... as in the Gitlab CI example below
+  only:
+    - main
+    - schedules
+```
+
+The merge is pinned to the release commit Semanticore just pushed. On GitLab it uses auto-merge, so
+it waits for the merge request pipeline, and approval rules still apply. On GitHub the pull request
+is merged immediately, which fails while required status checks are still pending. A failed merge
+only logs a warning and leaves the release MR/PR open. The merge triggers the next pipeline on the
+target branch, which creates the tag as usual.
+
 #### Breaking changes
 
 When a commit in the release uses a breaking-change marker (`feat!:`/`fix!:`/... or a

@@ -187,3 +187,32 @@ func TestGithubCurrentChangeLabels(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Nil(t, labels)
 }
+
+func TestGithubAcceptMergeRequest(t *testing.T) {
+	testmux := http.NewServeMux()
+	testserver := httptest.NewServer(testmux)
+	defer testserver.Close()
+
+	github := NewGithubBackend("test-token", "my/testrepo", "semanticore/release")
+	github.server = testserver.URL
+
+	noMrs := true
+	testmux.HandleFunc("/repos/my/testrepo/pulls", func(w http.ResponseWriter, r *http.Request) {
+		if noMrs {
+			_, _ = fmt.Fprint(w, `[]`)
+			return
+		}
+		_, _ = fmt.Fprint(w, `[{"number": 5, "state": "open", "head": {"ref": "semanticore/release"}}]`)
+	})
+	var body map[string]string
+	testmux.HandleFunc("/repos/my/testrepo/pulls/5/merge", func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPut, r.Method)
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+	})
+
+	assert.ErrorIs(t, github.AcceptMergeRequest("abc123"), errNoMergeRequestFound)
+
+	noMrs = false
+	assert.NoError(t, github.AcceptMergeRequest("abc123"))
+	assert.Equal(t, map[string]string{"sha": "abc123", "merge_method": "squash"}, body)
+}
