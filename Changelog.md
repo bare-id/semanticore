@@ -1,5 +1,11 @@
 # Changelog
 
+## Version v0.14.0 (2026-12-06)
+
+### Features
+
+- auto-merge release MR when change label is within threshold (#34) (d7428ece)
+
 ## Version v0.13.1 (2026-12-05)
 
 ### Fixes
