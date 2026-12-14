@@ -1,5 +1,13 @@
 # Changelog
 
+## Version v0.14.1 (2026-12-14)
+
+### Chores and tidying
+
+- **deps:** update marocchino/sticky-pull-request-comment action to v4 (#38) (aecd5b52)
+- **deps:** update dependency golangci/golangci-lint to v2.16.0 (#36) (7daf92c8)
+- **deps:** update module github.com/golangci/golangci-lint/v2 to v2.16.0 (#37) (f19bd7ee)
+
 ## Version v0.14.0 (2026-12-06)
 
 ### Features
