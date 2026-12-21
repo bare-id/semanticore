@@ -198,3 +198,35 @@ func TestGitlabAcceptMergeRequest(t *testing.T) {
 	assert.Equal(t, "true", form.Get("auto_merge"))
 	assert.Equal(t, "true", form.Get("merge_when_pipeline_succeeds"))
 }
+
+func TestGitlabMergeRequestRetriesMissingSourceBranch(t *testing.T) {
+	mrCreateRetryDelay = 0
+	testmux := http.NewServeMux()
+	testserver := httptest.NewServer(testmux)
+	defer testserver.Close()
+
+	gitlab := NewGitlabBackend("test-token", "server", "my/test/repo", "semanticore/release")
+	gitlab.server = testserver.URL
+
+	posts, failFirst := 0, 2
+	testmux.HandleFunc("/api/v4/projects/my%2ftest%2frepo/merge_requests", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			_, _ = fmt.Fprint(w, `[]`)
+			return
+		}
+		posts++
+		if posts <= failFirst {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = fmt.Fprint(w, `{"message":{"source_branch":["does not exist"]}}`)
+			return
+		}
+		w.WriteHeader(http.StatusCreated)
+	})
+
+	assert.NoError(t, gitlab.MergeRequest("main", "Release v1.2.3", "desc", "tag"))
+	assert.Equal(t, 3, posts)
+
+	posts, failFirst = 0, 100
+	assert.Error(t, gitlab.MergeRequest("main", "Release v1.2.3", "desc", "tag"))
+	assert.Equal(t, mrCreateAttempts, posts)
+}

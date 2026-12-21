@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 type Gitlab struct {
@@ -63,6 +64,10 @@ func (gitlab Gitlab) request(method, endpoint string, expectedStatus int, body i
 }
 
 var errNoMergeRequestFound = errors.New("no merge request found")
+
+const mrCreateAttempts = 5
+
+var mrCreateRetryDelay = 2 * time.Second
 
 func (gitlab Gitlab) findOpenMergeRequest() (int, []string, error) {
 	var mrs []struct {
@@ -123,7 +128,16 @@ func (gitlab Gitlab) MergeRequest(target, title, description, labels string) err
 	if iid > 0 {
 		return gitlab.request(http.MethodPut, fmt.Sprintf("projects/%s/merge_requests/%d", url.PathEscape(gitlab.repo), iid), http.StatusOK, strings.NewReader(data.Encode()), nil)
 	}
-	return gitlab.request(http.MethodPost, fmt.Sprintf("projects/%s/merge_requests", url.PathEscape(gitlab.repo)), http.StatusCreated, strings.NewReader(data.Encode()), nil)
+	for attempt := 1; ; attempt++ {
+		err = gitlab.request(http.MethodPost, fmt.Sprintf("projects/%s/merge_requests", url.PathEscape(gitlab.repo)), http.StatusCreated, strings.NewReader(data.Encode()), nil)
+		// GitLab refreshes its branch cache asynchronously after a push, so the just-pushed branch can be briefly unknown
+		if err == nil || attempt == mrCreateAttempts || !strings.Contains(err.Error(), "does not exist") {
+			return err
+		}
+		delay := time.Duration(attempt) * mrCreateRetryDelay
+		log.Printf("[gitlab] source branch not visible yet, retrying in %s", delay)
+		time.Sleep(delay)
+	}
 }
 
 func (gitlab Gitlab) CreateTag(tag, ref string) error {
