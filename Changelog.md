@@ -1,5 +1,20 @@
 # Changelog
 
+## Version v0.14.1 (2026-12-21)
+
+### Fixes
+
+- **deps:** update module github.com/go-git/go-git/v5 to v5.19.5 (#41) (54efc778)
+
+### Chores and tidying
+
+- **deps:** update marocchino/sticky-pull-request-comment action to v4.0.2 (#40) (76cb454c)
+- **deps:** update to golang 1.27.5 (#43) (66f3a8ef)
+- **deps:** update golangci/golangci-lint-action action to v10 (#42) (e5ff9faa)
+- **deps:** update marocchino/sticky-pull-request-comment action to v4 (#38) (aecd5b52)
+- **deps:** update dependency golangci/golangci-lint to v2.16.0 (#36) (7daf92c8)
+- **deps:** update module github.com/golangci/golangci-lint/v2 to v2.16.0 (#37) (f19bd7ee)
+
 ## Version v0.14.0 (2026-12-06)
 
 ### Features
