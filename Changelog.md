@@ -1,5 +1,11 @@
 # Changelog
 
+## Version v0.14.2 (2026-12-21)
+
+### Fixes
+
+- wait for branch creation before proceeding (#44) (f7dd3421)
+
 ## Version v0.14.1 (2026-12-21)
 
 ### Fixes
@@ -96,15 +102,3 @@
 ### Fixes
 
 - **ci:** avoid breaking coverage reports on PRs from forks (5eae83e2)
-
-## Version v0.8.1 (2026-09-04)
-
-### Fixes
-
-- avoid failing on empty releases (c8d1c5b4)
-- **ci:** use SEMANTICORE_TOKEN rather than GITHUB_TOKEN (e7e71ec0)
-
-### Chores and tidying
-
-- apply default linter config and fix related errors (cfb00c4c)
-- **deps:** upgrade all depdencies and workflows to an up-to-date version (1214dcf1)
